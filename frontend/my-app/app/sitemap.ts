@@ -12,6 +12,7 @@ const PUBLIC_PAGES = [
   "/image-convert",
   "/json-csv",
   "/privacy",
+  "/qr-code",
   "/terms",
   "/zip-tool",
 ] as const;

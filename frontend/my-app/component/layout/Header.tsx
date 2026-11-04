@@ -13,6 +13,7 @@ import {
   Image as ImageIcon,
   Link2,
   Menu,
+  QrCode,
   ScanText,
   X,
 } from "lucide-react";
@@ -32,6 +33,7 @@ const TOOL_LINKS = [
 
 const MORE_LINKS = [
   { label: "ZIP & Unzip", href: "/zip-tool", icon: Archive },
+  { label: "QR Code Generator", href: "/qr-code", icon: QrCode },
   { label: "OCR Extractor", href: "/ocr-extractor", icon: ScanText },
   { label: "PDF Compressor", href: "/pdf-compressor", icon: FileArchive },
   { label: "Markdown ↔ HTML", href: "/markdown-html", icon: Code2 },

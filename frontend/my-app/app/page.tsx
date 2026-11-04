@@ -3,9 +3,9 @@ import HomeContent from "@/component/home/HomeContent";
 import { createPageMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
-  title: "Website & Image Data Tools",
+  title: "Website, Image & QR Code Tools",
   description:
-    "Extract structured data from a website or image, edit JSON, convert JSON and CSV, convert images and PDFs, and compress images online.",
+    "Extract data from websites and images, create and scan QR codes, edit JSON, convert files, and compress images online.",
   path: "/",
 });
 
@@ -35,7 +35,7 @@ const structuredData = {
       operatingSystem: "Any",
       url: SITE_URL,
       description:
-        "Web tools for website and image data extraction, JSON editing, JSON and CSV conversion, image and PDF conversion, and image compression.",
+        "Web tools for website and image data extraction, QR code generation and scanning, JSON editing, file conversion, and image utilities.",
       offers: {
         "@type": "Offer",
         price: "0",

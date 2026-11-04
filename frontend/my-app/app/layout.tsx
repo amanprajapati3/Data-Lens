@@ -24,18 +24,18 @@ export const metadata: Metadata = {
     google: "8jH1Rf5oUu2BG4kFIeh4BZn_wjiBPPY345Gjb1rJ3hI",
   },
   title: {
-    default: "Data Lens | Web, Image & File Tools",
+    default: "Data Lens | Web, Image & QR Code Tools",
     template: "%s | Data Lens",
   },
   description:
-    "Extract structured data from websites and images, edit JSON, convert JSON and CSV, convert images and PDFs, compress images, and manage ZIP files with Data Lens.",
+    "Extract data from websites and images, create and scan QR codes, edit JSON, convert files, compress images, and manage ZIP files with Data Lens.",
   openGraph: {
     type: "website",
     siteName: "Data Lens",
     locale: "en_US",
-    title: "Data Lens | Web, Image & File Tools",
+    title: "Data Lens | Web, Image & QR Code Tools",
     description:
-      "Tools for website and image extraction, JSON editing, data conversion, image and PDF utilities, and ZIP files.",
+      "Tools for website and image extraction, QR codes, JSON editing, file conversion, image utilities, and ZIP files.",
     url: "/",
     images: ["/opengraph-image"],
   },

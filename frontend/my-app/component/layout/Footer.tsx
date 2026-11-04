@@ -45,9 +45,8 @@ export default function Footer() {
               </span>
             </Link>
             <p className="max-w-md text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-              Data Lens turns any website or screenshot into clean, structured JSON
-              in seconds. Paste a URL or drop an image and get developer-ready data
-              you can ship straight into your workflow.
+              Data Lens helps you extract structured data, create and scan QR
+              codes, and work with common file formats—all from one place.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               {SOCIAL_LINKS.map(({ label, href, Icon }) => (

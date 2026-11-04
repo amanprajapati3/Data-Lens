@@ -8,6 +8,7 @@ const sections: LegalSection[] = [
     points: [
       "Account details you provide, such as your name and email address when you contact us.",
       "Content you submit for extraction, including website URLs and uploaded screenshots.",
+      "QR code content and images you scan are processed locally in your browser and are not uploaded to our servers.",
       "Technical data such as browser type, device information, and pages visited.",
     ],
   },
@@ -57,7 +58,7 @@ const sections: LegalSection[] = [
 export const metadata = createPageMetadata({
   title: "Privacy Policy",
   description:
-    "Read how Data Lens handles information submitted to its website and image extraction tools and how browser-based tools process your data.",
+    "Read how Data Lens handles website and image extraction, QR code generation, and browser-based file tools.",
   path: "/privacy",
 });
 
@@ -75,7 +76,7 @@ export default function PrivacyPage() {
         ]}
       />
       <LegalContent
-        updatedAt="October 17, 2026"
+        updatedAt="October 23, 2026"
         intro="Data Lens is committed to protecting your privacy. This Privacy Policy describes the information we collect when you use our website and tools, and how we handle that information responsibly."
         sections={sections}
       />
