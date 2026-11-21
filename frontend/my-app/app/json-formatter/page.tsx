@@ -5,7 +5,7 @@ import { createPageMetadata } from "@/lib/seo";
 export const metadata = createPageMetadata({
   title: "JSON Formatter",
   description:
-    "Format, minify, and validate JSON in your browser. Your data stays on your device.",
+    "Format messy JSON into readable, consistently indented JSON in your browser. Your data stays on your device.",
   path: "/json-formatter",
 });
 
@@ -25,12 +25,12 @@ export default function JsonFormatterPage() {
             </span>
             <h1 className="text-3xl font-bold tracking-tight">JSON Formatter</h1>
             <p className="max-w-2xl text-zinc-600 dark:text-zinc-400">
-              Format, minify, and validate JSON right in your browser. Your data
-              never leaves your device.
+              Format messy JSON into readable, consistently indented JSON.
+              Your data never leaves your device.
             </p>
           </div>
 
-          <JsonFormatter />
+          <JsonFormatter mode="format" />
         </ScrollReveal>
       </main>
     </div>

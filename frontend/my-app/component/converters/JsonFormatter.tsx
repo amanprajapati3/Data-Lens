@@ -18,23 +18,72 @@ const buttonClass =
 const primaryButtonClass =
   "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:focus:ring-offset-zinc-950";
 
-export default function JsonFormatter() {
+export type JsonToolMode = "format" | "validate" | "minify";
+
+function formatBytes(bytes: number) {
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  }
+
+  return `${(bytes / 1024).toFixed(2)} KB`;
+}
+
+function getJsonErrorMessage(error: unknown, input: string) {
+  if (!(error instanceof Error)) {
+    return "Invalid JSON";
+  }
+
+  const positionMatch = error.message.match(/position\s+(\d+)/i);
+  if (!positionMatch) {
+    return error.message;
+  }
+
+  const position = Math.min(Number(positionMatch[1]), input.length);
+  const precedingLines = input.slice(0, position).split("\n");
+  const line = precedingLines.length;
+  const column = precedingLines[precedingLines.length - 1].length + 1;
+  return `Invalid JSON at line ${line}, column ${column}. ${error.message}`;
+}
+
+export default function JsonFormatter({
+  mode = "format",
+}: {
+  mode?: JsonToolMode;
+}) {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [isError, setIsError] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const transform = (compact: boolean) => {
+  const processJson = (action: "format" | "validate" | "minify") => {
     try {
       const parsed: unknown = JSON.parse(input);
-      setOutput(JSON.stringify(parsed, null, compact ? undefined : 2));
-      setMessage("Valid JSON");
+      const result = JSON.stringify(
+        parsed,
+        null,
+        action === "minify" ? undefined : 2,
+      );
+      setOutput(result);
+      if (action === "validate") {
+        setMessage("Valid JSON. No syntax errors found.");
+      } else if (action === "minify") {
+        const inputBytes = new Blob([input]).size;
+        const outputBytes = new Blob([result]).size;
+        const reducedBytes = inputBytes - outputBytes;
+        setMessage(
+          reducedBytes > 0
+            ? `Reduced from ${formatBytes(inputBytes)} to ${formatBytes(outputBytes)} (${Math.round((reducedBytes / inputBytes) * 100)}% smaller).`
+            : `Minified output: ${formatBytes(outputBytes)}. No size reduction for this input.`,
+        );
+      } else {
+        setMessage("JSON formatted successfully.");
+      }
       setIsError(false);
       setCopied(false);
     } catch (error) {
       setOutput("");
-      setMessage(error instanceof Error ? error.message : "Invalid JSON");
+      setMessage(getJsonErrorMessage(error, input));
       setIsError(true);
       setCopied(false);
     }
@@ -62,14 +111,32 @@ export default function JsonFormatter() {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap gap-2">
-        <button className={primaryButtonClass} onClick={() => transform(false)}>
-          <Sparkles aria-hidden="true" size={16} />
-          Format
-        </button>
-        <button className={buttonClass} onClick={() => transform(true)}>
-          <Minimize2 aria-hidden="true" size={16} />
-          Minify
-        </button>
+        {mode === "format" && (
+          <button
+            className={primaryButtonClass}
+            onClick={() => processJson("format")}
+          >
+            <Sparkles aria-hidden="true" size={16} />
+            Format
+          </button>
+        )}
+        {mode === "format" || mode === "minify" ? (
+          <button
+            className={mode === "minify" ? primaryButtonClass : buttonClass}
+            onClick={() => processJson("minify")}
+          >
+            <Minimize2 aria-hidden="true" size={16} />
+            Minify
+          </button>
+        ) : (
+          <button
+            className={primaryButtonClass}
+            onClick={() => processJson("validate")}
+          >
+            <Check aria-hidden="true" size={16} />
+            Validate JSON
+          </button>
+        )}
         <button
           className={buttonClass}
           onClick={() => {
@@ -77,6 +144,7 @@ export default function JsonFormatter() {
             setOutput("");
             setMessage(null);
             setCopied(false);
+            setIsError(false);
           }}
         >
           Load sample
@@ -103,6 +171,7 @@ export default function JsonFormatter() {
               setOutput("");
               setMessage(null);
               setCopied(false);
+              setIsError(false);
             }}
             placeholder='Paste JSON here, for example { "name": "Data Lens" }'
             spellCheck={false}
@@ -129,7 +198,11 @@ export default function JsonFormatter() {
           <pre className="min-h-[22rem] overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
             {output || (
               <span className="text-zinc-400 dark:text-zinc-600">
-                Your formatted JSON will appear here.
+                {mode === "validate"
+                  ? "Validated JSON will appear here."
+                  : mode === "minify"
+                    ? "Your minified JSON will appear here."
+                    : "Your formatted JSON will appear here."}
               </span>
             )}
           </pre>

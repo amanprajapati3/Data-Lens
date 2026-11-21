@@ -60,6 +60,19 @@ interface ConvertedPage {
   url: string;
 }
 
+type PdfImageFormat = "png" | "jpeg" | "webp";
+
+const PDF_IMAGE_FORMATS: {
+  value: PdfImageFormat;
+  label: string;
+  extension: string;
+  mimeType: string;
+}[] = [
+  { value: "png", label: "PNG", extension: "png", mimeType: "image/png" },
+  { value: "webp", label: "WebP", extension: "webp", mimeType: "image/webp" },
+  { value: "jpeg", label: "JPEG", extension: "jpg", mimeType: "image/jpeg" },
+];
+
 const panelClass =
   "rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900";
 const primaryButton =
@@ -114,6 +127,7 @@ export default function ImageConverter() {
   const [images, setImages] = useState<File[]>([]);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [convertedPages, setConvertedPages] = useState<ConvertedPage[]>([]);
+  const [pdfImageFormat, setPdfImageFormat] = useState<PdfImageFormat>("png");
   const [mode, setMode] = useState<ConversionMode>("image");
   const [format, setFormat] = useState<ImageFormat>("webp");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -364,17 +378,40 @@ export default function ImageConverter() {
         canvas.height = Math.ceil(viewport.height);
         const context = canvas.getContext("2d");
         if (!context) throw new Error(`Could not render PDF page ${pageNumber}.`);
+        const selectedFormat = PDF_IMAGE_FORMATS.find(
+          (item) => item.value === pdfImageFormat,
+        );
+        if (!selectedFormat) {
+          throw new Error("The selected image format is not supported.");
+        }
+        if (pdfImageFormat === "jpeg") {
+          context.fillStyle = "#ffffff";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+        }
         await page.render({ canvas, canvasContext: context, viewport }).promise;
         const blob = await new Promise<Blob>((resolve, reject) => {
           canvas.toBlob(
-            (result) => result ? resolve(result) : reject(new Error(`Could not convert PDF page ${pageNumber}.`)),
-            "image/png",
+            (result) => {
+              if (!result) {
+                reject(new Error(`Could not convert PDF page ${pageNumber}.`));
+              } else if (result.type !== selectedFormat.mimeType) {
+                reject(
+                  new Error(
+                    `Your browser does not support ${selectedFormat.label} image output.`,
+                  ),
+                );
+              } else {
+                resolve(result);
+              }
+            },
+            selectedFormat.mimeType,
+            pdfImageFormat === "png" ? undefined : 0.92,
           );
         });
         const url = URL.createObjectURL(blob);
         pdfOutputUrlsRef.current.push(url);
         pages.push({
-          name: `${pdfFile.name.replace(/\.pdf$/i, "")}-page-${pageNumber}.png`,
+          name: `${pdfFile.name.replace(/\.pdf$/i, "")}-page-${pageNumber}.${selectedFormat.extension}`,
           url,
         });
         page.cleanup();
@@ -789,9 +826,35 @@ export default function ImageConverter() {
           <div>
             <h2 className="text-xl font-bold tracking-tight">Convert PDF pages to images</h2>
             <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-              Render each page of a PDF as a separate PNG image, ready to download.
+              Render each page of a PDF as a separate image in your chosen format.
             </p>
           </div>
+          <fieldset>
+            <legend className="mb-2 text-sm font-semibold">Image format</legend>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="PDF output image format">
+              {PDF_IMAGE_FORMATS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  disabled={isConverting}
+                  aria-pressed={pdfImageFormat === option.value}
+                  onClick={() => {
+                    if (pdfImageFormat === option.value) return;
+                    setPdfImageFormat(option.value);
+                    clearPdfOutputs();
+                    setError(null);
+                  }}
+                  className={`min-h-10 cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                    pdfImageFormat === option.value
+                      ? "border-emerald-600 bg-emerald-600 text-white"
+                      : "border-zinc-200 text-zinc-700 hover:border-emerald-500 dark:border-zinc-700 dark:text-zinc-300"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <input
             ref={pdfInputRef}
             type="file"
@@ -827,7 +890,9 @@ export default function ImageConverter() {
               className={primaryButton}
             >
               <RefreshCw className={`h-4 w-4 ${isConverting ? "animate-spin" : ""}`} />
-              {isConverting ? "Converting pages..." : "Convert to PNG"}
+              {isConverting
+                ? "Converting pages..."
+                : `Convert to ${PDF_IMAGE_FORMATS.find((item) => item.value === pdfImageFormat)?.label}`}
             </button>
             {pdfFile && (
               <button
