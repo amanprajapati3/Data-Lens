@@ -4,10 +4,9 @@
  *
  * POST /api/image-extract
  *
- * The types below describe the exact
- * response contract so the API always
- * returns the same structure, even when
- * the model returns partial data.
+ * The model uses a fixed schema internally,
+ * while the API response omits fields without
+ * extracted data.
  */
 
 /*
@@ -136,7 +135,7 @@ export interface SocialItem {
 /*
  * The extracted data itself
  */
-export interface ImageExtractionData {
+export interface NormalizedImageExtractionData {
   source: {
     type: "image";
   };
@@ -176,6 +175,25 @@ export interface ImageExtractionData {
 
   ctas: CtaItem[];
 }
+
+export type SparseImageExtractionData =
+  Sparse<NormalizedImageExtractionData> & {
+    source: { type: "image" };
+  };
+
+type Sparse<T> = T extends null | undefined
+  ? never
+  : T extends readonly (infer Item)[]
+    ? Sparse<Item>[]
+    : T extends object
+      ? {
+          [Key in keyof T as [Sparse<T[Key]>] extends [never]
+            ? never
+            : Key]?: Sparse<T[Key]>;
+        }
+      : T;
+
+export type ImageExtractionData = SparseImageExtractionData;
 
 /*
  * The full success response

@@ -183,7 +183,7 @@ export interface CtaItem {
   placement: string | null;
 }
 
-export interface ImageExtractionData {
+export interface FullImageExtractionData {
   source: {
     type: "image";
   };
@@ -210,6 +210,22 @@ export interface ImageExtractionData {
   social: SocialItem[];
   ctas: CtaItem[];
 }
+
+type Sparse<T> = T extends null | undefined
+  ? never
+  : T extends readonly (infer Item)[]
+    ? Sparse<Item>[]
+    : T extends object
+      ? {
+          [Key in keyof T as [Sparse<T[Key]>] extends [never]
+            ? never
+            : Key]?: Sparse<T[Key]>;
+        }
+      : T;
+
+export type ImageExtractionData = Sparse<FullImageExtractionData> & {
+  source: { type: "image" };
+};
 
 export type ImageExtractionResponse = ApiSuccessResponse<ImageExtractionData>;
 

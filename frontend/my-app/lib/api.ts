@@ -103,6 +103,44 @@ export async function extractImage(file: File): Promise<ImageExtractionData> {
   return response.data;
 }
 
+export type ImageConversionFormat =
+  | "png"
+  | "jpeg"
+  | "webp"
+  | "avif"
+  | "gif"
+  | "svg";
+
+export async function convertImageFile(
+  file: File,
+  format: ImageConversionFormat,
+): Promise<Blob> {
+  const formData = new FormData();
+  formData.append("image", file);
+  formData.append("format", format);
+
+  const baseUrl = getBaseUrl();
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}/api/image-convert`, {
+      method: "POST",
+      body: formData,
+    });
+  } catch {
+    throw new Error(
+      `Unable to convert the image. The backend at ${baseUrl} could not be reached.`,
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      await readErrorMessage(response, `Unable to convert the image (status ${response.status})`),
+    );
+  }
+
+  return response.blob();
+}
+
 /*
  * POST /api/ocr-extract
  *

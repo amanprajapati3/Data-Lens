@@ -5,7 +5,7 @@ import { createPageMetadata } from "@/lib/seo";
 export const metadata = createPageMetadata({
   title: "Image and PDF Converter",
   description:
-    "Convert images between formats, combine images into a PDF, or render PDF pages as images in your browser.",
+    "Convert images to PNG, JPG, WebP, AVIF, GIF, or SVG; combine images into a PDF or render PDF pages as images.",
   path: "/image-convert",
 });
 
@@ -27,8 +27,8 @@ export default function ImageConvertPage() {
               Convert images and PDFs
             </h1>
             <p className="max-w-2xl text-zinc-600 dark:text-zinc-400">
-              Convert image formats, combine multiple images into a PDF, or
-              save PDF pages as individual images—all directly in your browser.
+              Convert image formats with the backend, combine multiple images
+              into a PDF, or save PDF pages as images in your browser.
             </p>
           </div>
 

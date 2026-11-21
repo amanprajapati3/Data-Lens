@@ -16,7 +16,7 @@ interface CompressedImage {
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024;
 const MAX_TOTAL_SIZE = 100 * 1024 * 1024;
-const MAX_FILES = 20;
+const MAX_FILES = 30;
 const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const TARGET_SIZES = [10, 25, 50, 100, 200, 500, 1024];
 const FORMATS: { value: OutputFormat; label: string; extension: string }[] = [

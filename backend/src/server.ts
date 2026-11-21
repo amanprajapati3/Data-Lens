@@ -7,6 +7,7 @@ import helmet from "helmet";
 import crawlRoutes from "./routes/crawl.routes";
 import exportRoutes from "./routes/export.routes";
 import imageRoutes from "./routes/image.routes";
+import imageConversionRoutes from "./routes/image-conversion.routes";
 import jsonEditRoutes from "./routes/json-edit.routes";
 import ocrRoutes from "./routes/ocr.routes";
 
@@ -95,6 +96,11 @@ app.use(
 app.use(
   "/api/image-extract",
   imageRoutes
+);
+
+app.use(
+  "/api/image-convert",
+  imageConversionRoutes
 );
 
 /*

@@ -14,11 +14,12 @@ import {
   FormFieldType,
   FormItem,
   IMAGE_EXTRACTION_SCHEMA,
-  ImageExtractionData,
   ImageItem,
   LinkItem,
+  NormalizedImageExtractionData,
   NavigationItem,
   NavigationLocation,
+  SparseImageExtractionData,
   SectionItem,
   SocialItem,
   StatisticItem,
@@ -914,14 +915,50 @@ function normalizeCtas(value: unknown): CtaItem[] {
  * Rebuild the response contract from the
  * raw model output.
  */
-function normalizeData(raw: Record<string, unknown>): ImageExtractionData {
+function compactData(value: unknown): unknown | undefined {
+  if (value === null || value === undefined) {
+    return undefined;
+  }
+
+  if (typeof value === "string") {
+    return value.trim() ? value : undefined;
+  }
+
+  if (Array.isArray(value)) {
+    const items = value
+      .map(compactData)
+      .filter((item) => item !== undefined);
+    return items.length > 0 ? items : undefined;
+  }
+
+  if (typeof value === "object") {
+    const compacted: Record<string, unknown> = {};
+
+    for (const [key, entry] of Object.entries(value)) {
+      const compactedEntry = compactData(entry);
+      if (compactedEntry !== undefined) {
+        compacted[key] = compactedEntry;
+      }
+    }
+
+    return Object.keys(compacted).length > 0
+      ? compacted
+      : undefined;
+  }
+
+  return value;
+}
+
+function normalizeData(
+  raw: Record<string, unknown>,
+): SparseImageExtractionData {
   const page = asRecord(raw.page);
 
   const headings = asRecord(raw.headings);
 
   const content = asRecord(raw.content);
 
-  return {
+  const normalized: NormalizedImageExtractionData = {
     source: {
       type: "image",
     },
@@ -961,6 +998,19 @@ function normalizeData(raw: Record<string, unknown>): ImageExtractionData {
 
     ctas: normalizeCtas(raw.ctas),
   };
+
+  const compacted = compactData(normalized);
+  if (!compacted || typeof compacted !== "object") {
+    throw new ImageExtractionError(
+      "The image did not contain any extractable data",
+      422,
+    );
+  }
+
+  return {
+    ...compacted,
+    source: { type: "image" },
+  } as SparseImageExtractionData;
 }
 
 /**
@@ -972,7 +1022,7 @@ function normalizeData(raw: Record<string, unknown>): ImageExtractionData {
  */
 export async function extractImageData(
   image: UploadedImage,
-): Promise<ImageExtractionData> {
+): Promise<SparseImageExtractionData> {
   const modes: OutputFormatMode[] = ["schema", "json", "text"];
 
   let raw = "";

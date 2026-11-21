@@ -10,6 +10,7 @@ const helmet_1 = __importDefault(require("helmet"));
 const crawl_routes_1 = __importDefault(require("./routes/crawl.routes"));
 const export_routes_1 = __importDefault(require("./routes/export.routes"));
 const image_routes_1 = __importDefault(require("./routes/image.routes"));
+const image_conversion_routes_1 = __importDefault(require("./routes/image-conversion.routes"));
 const json_edit_routes_1 = __importDefault(require("./routes/json-edit.routes"));
 const ocr_routes_1 = __importDefault(require("./routes/ocr.routes"));
 const app = (0, express_1.default)();
@@ -68,6 +69,7 @@ app.use("/api/export", export_routes_1.default);
  * which express.json() does not parse.
  */
 app.use("/api/image-extract", image_routes_1.default);
+app.use("/api/image-convert", image_conversion_routes_1.default);
 /*
  * OCR text extraction
  *

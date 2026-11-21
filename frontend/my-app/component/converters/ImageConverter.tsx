@@ -11,8 +11,12 @@ import {
   RefreshCw,
   Upload,
 } from "lucide-react";
+import {
+  convertImageFile,
+  type ImageConversionFormat,
+} from "@/lib/api";
 
-type ImageFormat = "image/png" | "image/jpeg" | "image/webp";
+type ImageFormat = ImageConversionFormat;
 
 interface ConvertedImage {
   blob: Blob;
@@ -20,17 +24,34 @@ interface ConvertedImage {
 }
 
 const FORMATS: { value: ImageFormat; label: string; extension: string }[] = [
-  { value: "image/png", label: "PNG", extension: "png" },
-  { value: "image/jpeg", label: "JPG", extension: "jpg" },
-  { value: "image/webp", label: "WebP", extension: "webp" },
+  { value: "png", label: "PNG", extension: "png" },
+  { value: "jpeg", label: "JPG", extension: "jpg" },
+  { value: "webp", label: "WebP", extension: "webp" },
+  { value: "avif", label: "AVIF", extension: "avif" },
+  { value: "gif", label: "GIF", extension: "gif" },
+  { value: "svg", label: "SVG", extension: "svg" },
 ];
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024;
-const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp"];
+const ACCEPTED_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "image/webp",
+  "image/avif",
+  "image/gif",
+  "image/svg+xml",
+];
+const ACCEPTED_EXTENSIONS = /\.(png|jpe?g|webp|avif|gif|svg)$/i;
+const PDF_ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const MAX_PDF_SIZE = 50 * 1024 * 1024;
 const MAX_PDF_IMAGES = 30;
 const MAX_PDF_PAGES = 50;
 const MAX_TOTAL_IMAGE_SIZE = 100 * 1024 * 1024;
+
+function isSupportedImage(file: File) {
+  return ACCEPTED_TYPES.includes(file.type) || ACCEPTED_EXTENSIONS.test(file.name);
+}
 
 type ConversionMode = "image" | "images-to-pdf" | "pdf-to-images";
 
@@ -49,49 +70,6 @@ function formatBytes(bytes: number) {
     return `${(bytes / 1024).toFixed(1)} KB`;
   }
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-function convertImage(
-  image: HTMLImageElement,
-  format: ImageFormat,
-): Promise<Blob> {
-  const canvas = document.createElement("canvas");
-  canvas.width = image.naturalWidth;
-  canvas.height = image.naturalHeight;
-
-  const context = canvas.getContext("2d");
-  if (!context) {
-    throw new Error("Your browser could not prepare the image for conversion.");
-  }
-
-  if (format === "image/jpeg") {
-    context.fillStyle = "#ffffff";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-  }
-
-  context.drawImage(image, 0, 0);
-
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (!blob) {
-          reject(new Error("The image could not be converted. Try another format."));
-          return;
-        }
-        if (blob.type !== format) {
-          reject(
-            new Error(
-              `Your browser does not support ${FORMATS.find((item) => item.value === format)?.label ?? "this"} output.`,
-            ),
-          );
-          return;
-        }
-        resolve(blob);
-      },
-      format,
-      format === "image/jpeg" || format === "image/webp" ? 0.92 : undefined,
-    );
-  });
 }
 
 function revokeUrls(urls: string[]) {
@@ -137,7 +115,7 @@ export default function ImageConverter() {
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [convertedPages, setConvertedPages] = useState<ConvertedPage[]>([]);
   const [mode, setMode] = useState<ConversionMode>("image");
-  const [format, setFormat] = useState<ImageFormat>("image/webp");
+  const [format, setFormat] = useState<ImageFormat>("webp");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [converted, setConverted] = useState<ConvertedImage | null>(null);
   const [isConverting, setIsConverting] = useState(false);
@@ -177,8 +155,8 @@ export default function ImageConverter() {
       previewUrlRef.current = null;
     }
 
-    if (!ACCEPTED_TYPES.includes(nextFile.type)) {
-      setError("Choose a PNG, JPG, or WebP image.");
+    if (!isSupportedImage(nextFile)) {
+      setError("Choose a PNG, JPG, WebP, AVIF, GIF, or SVG image.");
       return;
     }
     if (nextFile.size > MAX_FILE_SIZE) {
@@ -228,7 +206,7 @@ export default function ImageConverter() {
       setError(`Choose no more than ${MAX_PDF_IMAGES} images at a time.`);
       return;
     }
-    if (nextImages.some((item) => !ACCEPTED_TYPES.includes(item.type))) {
+    if (nextImages.some((item) => !PDF_ACCEPTED_TYPES.includes(item.type))) {
       setImages([]);
       setError("Choose PNG, JPG, or WebP images only.");
       return;
@@ -272,15 +250,11 @@ export default function ImageConverter() {
     }
 
     setIsConverting(true);
-    setProgress("Preparing image...");
+    setProgress("Uploading and converting image...");
     setError(null);
 
     try {
-      const image = new window.Image();
-      image.src = previewUrl;
-      await image.decode();
-
-      const blob = await convertImage(image, format);
+      const blob = await convertImageFile(file, format);
       if (convertedUrlRef.current) URL.revokeObjectURL(convertedUrlRef.current);
       const url = URL.createObjectURL(blob);
       convertedUrlRef.current = url;
@@ -542,7 +516,7 @@ export default function ImageConverter() {
             Choose an image format
           </h2>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            Convert PNG, JPG, and WebP images in your browser. Files stay on your device.
+            Convert PNG, JPG, WebP, AVIF, GIF, and SVG images using the backend.
           </p>
         </div>
 
@@ -604,9 +578,9 @@ export default function ImageConverter() {
           <input
             ref={inputRef}
             type="file"
-            accept="image/png,image/jpeg,image/webp"
+            accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/svg+xml"
             className="sr-only"
-            aria-label="Upload a PNG, JPG, or WebP image"
+            aria-label="Upload a PNG, JPG, WebP, AVIF, GIF, or SVG image"
             onChange={(event) => {
               setInputFile(event.target.files?.[0]);
               event.target.value = "";
@@ -636,7 +610,7 @@ export default function ImageConverter() {
                   Select an image to convert
                 </span>
                 <span className="mt-1 text-xs text-zinc-500">
-                  PNG, JPG, or WebP · Maximum 25 MB
+                  PNG, JPG, WebP, AVIF, GIF, or SVG · Maximum 25 MB
                 </span>
               </button>
             )}
@@ -715,8 +689,9 @@ export default function ImageConverter() {
         )}
       </div>
       <p className="text-xs text-zinc-500 dark:text-zinc-400">
-        Image conversion runs locally in your browser. Converting transparent
-        images to JPG fills transparent areas with white.
+        Images are uploaded for conversion and are not saved by the backend.
+        Converting transparent images to JPG fills transparent areas with white.
+        SVG output embeds the image as a raster, not as editable vector paths.
       </p>
         </>
       )}
