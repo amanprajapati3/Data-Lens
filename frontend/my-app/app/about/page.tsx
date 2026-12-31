@@ -1,5 +1,4 @@
 import React from 'react';
-import Image from "next/image";
 import PageBanner from "@/component/layout/PageBanner";
 import { 
   FaXTwitter, 
@@ -61,17 +60,49 @@ export default function AboutPage() {
             direction="left"
             mobileDirection="up"
             distance={18}
-            className="relative rounded-2xl overflow-hidden shadow-2xl group"
+            className="relative min-h-[500px] overflow-hidden rounded-2xl border border-emerald-500/20 bg-zinc-950 shadow-2xl"
           >
-            <Image
-              src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1000&q=80"
-              alt="Data analytics dashboard illustrating structured information"
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-            <div className="absolute bottom-6 left-6 right-6 text-white">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(16,185,129,0.18),transparent_35%),radial-gradient(circle_at_80%_75%,rgba(59,130,246,0.12),transparent_30%)]" />
+            <div className="absolute inset-x-6 inset-y-6 bottom-[82px] rounded-xl border border-white/10 bg-zinc-900/80 p-4 shadow-[0_24px_80px_rgba(0,0,0,0.45)]">
+              <div className="flex items-center gap-2 border-b border-white/10 pb-3">
+                <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                <span className="ml-auto h-5 w-28 rounded-full bg-white/5" />
+              </div>
+
+              <div className="grid h-[calc(100%-36px)] grid-cols-[0.7fr_1.3fr] gap-3 pt-4">
+                <div className="space-y-3">
+                  {[58, 78, 46, 68].map((width, index) => (
+                    <div
+                      key={index}
+                      className="h-8 rounded-lg border border-white/5 bg-white/[0.04]"
+                      style={{ width: `${width}%` }}
+                    />
+                  ))}
+                  <div className="mt-5 rounded-lg border border-emerald-400/20 bg-emerald-400/10 p-3">
+                    <div className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-400">Data Lens</div>
+                    <div className="mt-2 h-1.5 w-full rounded-full bg-emerald-400/20" />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  {[["128", "Products"], ["94%", "Accuracy"], ["12K", "Records"], ["0.4s", "Speed"]].map(([value, label]) => (
+                    <div
+                      key={label}
+                      className="flex flex-col justify-between rounded-xl border border-white/10 bg-white/[0.045] p-4"
+                    >
+                      <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-emerald-400/30 to-blue-500/20" />
+                      <div>
+                        <div className="text-2xl font-bold text-white">{value}</div>
+                        <div className="mt-1 text-[11px] uppercase tracking-wider text-zinc-500">{label}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="absolute bottom-5 left-6 right-6 z-10 border-t border-white/10 bg-zinc-950/95 px-3 pt-4 text-white">
               <p className="text-sm font-semibold text-emerald-400">Next-Gen OCR & Scraping Engine</p>
               <h3 className="text-xl font-bold">Precision Automated Data Pipeline</h3>
             </div>

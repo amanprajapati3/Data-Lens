@@ -8,18 +8,36 @@ interface PageMetadataOptions {
   title: string;
   description: string;
   path: string;
+  keywords?: string[];
 }
 
 export function createPageMetadata({
   title,
   description,
   path,
+  keywords,
 }: PageMetadataOptions): Metadata {
   const socialTitle = `${title} | ${SITE_NAME}`;
 
   return {
     title,
     description,
+    keywords,
+    category: "technology",
+    authors: [{ name: SITE_NAME, url: SITE_URL }],
+    creator: SITE_NAME,
+    publisher: SITE_NAME,
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
+    },
     alternates: {
       canonical: path,
     },

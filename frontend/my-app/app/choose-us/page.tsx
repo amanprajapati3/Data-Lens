@@ -1,5 +1,4 @@
 import React from 'react';
-import Image from "next/image";
 import PageBanner from "@/component/layout/PageBanner";
 import { 
   ShieldCheck, 
@@ -102,19 +101,46 @@ export default function ChooseUsPage() {
             direction="right"
             mobileDirection="up"
             distance={18}
-            className="lg:col-span-5 relative rounded-2xl overflow-hidden shadow-2xl"
+            className="lg:col-span-5 relative min-h-[420px] overflow-hidden rounded-2xl border border-emerald-500/20 bg-zinc-950 shadow-2xl"
           >
-            <Image
-              src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1000&q=80"
-              alt="Abstract digital data infrastructure"
-              fill
-              sizes="(max-width: 1024px) 100vw, 42vw"
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/30 to-transparent" />
-            <div className="absolute bottom-6 left-6 right-6">
-              <span className="bg-emerald-500 text-black text-xs font-bold px-2 py-1 rounded mb-2 inline-block">High Performance</span>
-              <h3 className="text-lg font-bold text-white">Scalable Cloud Scraping & OCR Infrastructure</h3>
+            <div className="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.055)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.055)_1px,transparent_1px)] bg-[size:28px_28px]" />
+            <div className="absolute left-1/2 top-1/2 h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-emerald-400/15">
+              <div className="absolute inset-8 rounded-full border border-dashed border-emerald-400/25" />
+              <div className="absolute inset-16 flex items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/10 shadow-[0_0_50px_rgba(16,185,129,0.15)]">
+                <Cpu className="h-12 w-12 text-emerald-400" />
+              </div>
+            </div>
+
+            {[
+              { label: "URL", icon: Layers, position: "left-6 top-12" },
+              { label: "IMAGE", icon: Cpu, position: "right-6 top-12" },
+              { label: "JSON", icon: Code2, position: "left-10 bottom-24" },
+              { label: "CSV", icon: BarChart3, position: "right-10 bottom-24" },
+            ].map(({ label, icon: Icon, position }) => (
+              <div
+                key={label}
+                className={`absolute ${position} flex h-16 w-20 flex-col items-center justify-center rounded-xl border border-white/10 bg-zinc-900/95 shadow-xl backdrop-blur`}
+              >
+                <Icon className="h-5 w-5 text-emerald-400" />
+                <span className="mt-1 text-[10px] font-bold tracking-[0.16em] text-zinc-300">{label}</span>
+              </div>
+            ))}
+
+            <svg
+              className="absolute inset-0 h-full w-full"
+              viewBox="0 0 400 420"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path d="M82 68C130 68 130 210 200 210" stroke="rgba(52,211,153,.45)" strokeWidth="2" strokeDasharray="5 7" />
+              <path d="M318 68C270 68 270 210 200 210" stroke="rgba(52,211,153,.45)" strokeWidth="2" strokeDasharray="5 7" />
+              <path d="M96 318C140 318 140 210 200 210" stroke="rgba(52,211,153,.45)" strokeWidth="2" strokeDasharray="5 7" />
+              <path d="M304 318C260 318 260 210 200 210" stroke="rgba(52,211,153,.45)" strokeWidth="2" strokeDasharray="5 7" />
+            </svg>
+
+            <div className="absolute bottom-5 left-6 right-6 z-10">
+              <span className="inline-block rounded-md bg-emerald-500 px-2 py-1 text-xs font-bold text-black">High Performance</span>
+              <h3 className="mt-2 text-lg font-bold text-white">Scalable Cloud Scraping & OCR Infrastructure</h3>
             </div>
           </ScrollReveal>
         </div>
